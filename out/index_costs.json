@@ -1,0 +1,61 @@
+{
+  "wiki": {
+    "pages": 110,
+    "topics": 22,
+    "duplicates": 16,
+    "conflict_lines": 19,
+    "calls": 132,
+    "input_tokens": 193446,
+    "output_tokens": 45237,
+    "llm_seconds": 699.4,
+    "cost_usd": 0.144
+  },
+  "graph": {
+    "nodes": 646,
+    "edges": 2424,
+    "node_types": {
+      "Symbol": 266,
+      "Page": 110,
+      "Option": 82,
+      "Feature": 57,
+      "Method": 31,
+      "Library": 23,
+      "Value": 21,
+      "Component": 20,
+      "Section": 11,
+      "Object": 11,
+      "Event": 11,
+      "Mode": 3
+    },
+    "relations": {
+      "MENTIONED_IN": 489,
+      "MENTIONS": 434,
+      "RELATED": 356,
+      "LINKS_TO": 347,
+      "MEMBER_OF": 256,
+      "IN_SECTION": 110,
+      "CONFIGURED_BY": 108,
+      "PART_OF": 100,
+      "NEXT": 95,
+      "REQUIRES": 79,
+      "DEFAULT_IS": 22,
+      "ALTERNATIVE_TO": 10,
+      "INCOMPATIBLE_WITH": 7,
+      "REPLACED_BY": 7,
+      "IGNORES": 4
+    },
+    "calls": 110,
+    "input_tokens": 147863,
+    "output_tokens": 26127,
+    "llm_seconds": 289.4,
+    "cost_usd": 0.1097,
+    "triple_filter": {
+      "raw_triples": 339,
+      "dropped_ontology": 1,
+      "dropped_evidence": 1,
+      "retyped_entities": 0,
+      "kept_triples": 337,
+      "unparsed_pages": 0
+    }
+  }
+}

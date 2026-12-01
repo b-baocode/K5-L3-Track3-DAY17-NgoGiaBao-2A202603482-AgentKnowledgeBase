@@ -63,8 +63,27 @@ class BM25:
                                          / (tf(q,D) + k1 * (1 - b + b * |D| / avgdl))
         Tokens missing from the vocabulary contribute 0.
         """
-        # Part 2 — TODO: implement the BM25 formula above
-        raise NotImplementedError("TODO(Part 2): implement the BM25 formula above")
+        n_docs = len(self.docs)
+        doc_scores = [0.0] * n_docs
+        if n_docs == 0 or not query:
+            return doc_scores
+
+        denom_const = self.k1 * (1.0 - self.b)
+        length_factor = (self.k1 * self.b) / max(1e-9, self.avgdl)
+
+        for q in query:
+            idf_q = self.idf.get(q)
+            if idf_q is None:
+                continue
+            numer_q = idf_q * (self.k1 + 1.0)
+            for idx, tf_doc in enumerate(self.tf):
+                tf_val = tf_doc.get(q, 0)
+                if tf_val <= 0:
+                    continue
+                denom = tf_val + denom_const + length_factor * self.len[idx]
+                doc_scores[idx] += numer_q * tf_val / denom
+
+        return doc_scores
 
     def top(self, query: list[str], k: int) -> list[tuple[int, float]]:
         s = self.scores(query)
@@ -77,8 +96,11 @@ def rrf(rankings: list[list[int]], k: int = 60) -> list[tuple[int, float]]:
 
     Returns [(id, fused_score)] sorted by score, highest first. Rank starts at 1.
     """
-    # Part 2 — TODO: sum 1/(k+rank) over the lists
-    raise NotImplementedError("TODO(Part 2): sum 1/(k+rank) over the lists")
+    fused: dict[int, float] = {}
+    for ranking in rankings:
+        for rank_idx, doc_id in enumerate(ranking, start=1):
+            fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (k + rank_idx)
+    return sorted(fused.items(), key=lambda item: -item[1])
 
 
 # ------------------------------------------------------------------ embeddings (optional)

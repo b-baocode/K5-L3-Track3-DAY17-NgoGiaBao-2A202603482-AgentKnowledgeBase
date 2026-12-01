@@ -43,8 +43,11 @@ def load_questions() -> list[dict]:
 def page_recall(pages: list[str], gold: list[str]) -> float | None:
     """Fraction of gold pages that appear in `pages`. None when there are no gold pages
     (unanswerable questions), so they do not distort the average."""
-    # Part 7 — TODO: recall over gold pages, None for empty gold
-    raise NotImplementedError("TODO(Part 7): recall over gold pages, None for empty gold")
+    if not gold:
+        return None
+    gold_set = set(gold)
+    found_set = set(pages) & gold_set
+    return len(found_set) / len(gold_set)
 
 
 JUDGE_SYSTEM = """You grade answers about a software SDK against a reference answer.
@@ -60,12 +63,41 @@ Special cases:
 Ignore citation format and wording."""
 
 
+def _snap_score(raw_score: object) -> float:
+    try:
+        val = float(raw_score)
+    except (TypeError, ValueError):
+        return 0.0
+    if val != val:  # NaN check
+        return 0.0
+    allowed = (0.0, 0.5, 1.0)
+    return min(allowed, key=lambda c: (abs(val - c), c))
+
+
 def judge(q: dict, answer: str) -> dict:
     """LLM-as-judge on the strong tier. Returns {"score": float in {0, 0.5, 1}, "reason": str}.
     Shortcut without an LLM call: for an unanswerable question, an answer containing ABSTAIN
     scores 1. Clamp anything unexpected to the nearest allowed value."""
-    # Part 7 — TODO: abstention shortcut, prompt, parse, clamp
-    raise NotImplementedError("TODO(Part 7): abstention shortcut, prompt, parse, clamp")
+    q_type = str(q.get("type", "")).strip().lower()
+    ans_text = answer if isinstance(answer, str) else str(answer)
+    if q_type == "unanswerable" and ABSTAIN in ans_text.lower():
+        return {"score": 1.0, "reason": "Abstained as expected for an unanswerable question."}
+
+    prompt = (
+        f"Question:\n{q.get('question', '')}\n\n"
+        f"Reference answer:\n{q.get('expected', '')}\n\n"
+        f"Candidate answer:\n{ans_text}"
+    )
+
+    raw = llm.chat(prompt, system=JUDGE_SYSTEM, tier="strong", max_tokens=300)
+    parsed = llm.parse_json(raw)
+    if not isinstance(parsed, dict):
+        return {"score": 0.0, "reason": "Failed to parse judge JSON response."}
+
+    score = _snap_score(parsed.get("score"))
+    reason_raw = parsed.get("reason")
+    reason = reason_raw.strip() if isinstance(reason_raw, str) and reason_raw.strip() else "No reason provided."
+    return {"score": score, "reason": reason}
 
 
 # --------------------------------------------------------------------------- run
